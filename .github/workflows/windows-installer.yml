@@ -1,0 +1,113 @@
+name: Windows Installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Lintel version, such as 0.1.0'
+        required: true
+        default: '0.1.0'
+        type: string
+      installer_url:
+        description: 'Public HTTPS URL of the installer, for generating the winget manifest'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  windows-installer:
+    name: Windows x64 installer
+    runs-on: windows-2022
+
+    steps:
+      - name: Check out Lintel
+        uses: actions/checkout@v7.0.1
+
+      - name: Build the browser
+        uses: ./.github/actions/build
+        with:
+          os: Windows
+          arch: x86_64
+          toolchain: ClangCL
+          build_preset: Release
+          version: ${{ inputs.version }}
+          use_caches: true
+
+      - name: Stage the runtime tree
+        shell: pwsh
+        run: |
+          ./Installer/Windows/stage.ps1 `
+            -BuildDir Build `
+            -StageDir Build/windows-stage `
+            -Config Release `
+            -Version "${{ inputs.version }}"
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = (Get-Command iscc.exe -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) {
+            $candidates = @(
+              (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"),
+              "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+              "C:\Program Files\Inno Setup 6\ISCC.exe"
+            )
+            $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) {
+            throw "Inno Setup 6 ISCC.exe was not found."
+          }
+
+          $stage = (Resolve-Path Build/windows-stage).Path
+          $output = (Resolve-Path Build).Path + "\packages"
+          $numericVersion = ("${{ inputs.version }}" -split '-')[0]
+          New-Item -ItemType Directory -Path $output -Force | Out-Null
+
+          & $iscc `
+            "/DAppVersion=${{ inputs.version }}" `
+            "/DVersionInfoVersion=$numericVersion" `
+            "/DStageDir=$stage" `
+            "/DOutputDir=$output" `
+            "Installer\Windows\Lintel.iss"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "ISCC failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Generate the winget manifest
+        if: ${{ inputs.installer_url != '' }}
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem Build/packages/Lintel-*-x64-setup.exe | Select-Object -First 1
+          if (-not $installer) {
+            throw "The installer was not produced."
+          }
+
+          ./Installer/Windows/winget/New-WingetManifest.ps1 `
+            -Version "${{ inputs.version }}" `
+            -InstallerPath $installer.FullName `
+            -InstallerUrl "${{ inputs.installer_url }}" `
+            -OutputPath "Build/packages/winget/Lintel.Browser.yaml"
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Lintel-Windows-Installer-${{ inputs.version }}
+          path: Build/packages/Lintel-*-x64-setup.exe
+          if-no-files-found: error
+
+      - name: Upload the winget manifest
+        if: ${{ inputs.installer_url != '' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Lintel-Winget-Manifest-${{ inputs.version }}
+          path: Build/packages/winget/Lintel.Browser.yaml
+          if-no-files-found: error

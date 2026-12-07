@@ -1,0 +1,39 @@
+/*
+ * Copyright (c) 2026-present, the Ladybird developers.
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+
+#pragma once
+
+#include <AK/ByteString.h>
+#include <AK/Error.h>
+#include <AK/Platform.h>
+#include <AK/StringView.h>
+#include <LibCore/Export.h>
+
+#if !defined(AK_OS_WINDOWS)
+#    include <signal.h>
+#endif
+
+namespace Core::CrashHandler {
+
+// Install before sandboxing. The caller owns the descriptor and must keep it
+// open for the process lifetime. Only bounded native diagnostics and assertion text are written.
+CORE_API ErrorOr<void> initialize(int fd);
+
+// Call after loading libraries late, such as drivers and dlopen'd codecs, so that their frames are attributed to them.
+CORE_API void refresh_loaded_images();
+
+#if defined(AK_OS_WINDOWS)
+// Writes a minidump and a text report on an unhandled exception, std::terminate, or abort.
+CORE_API ErrorOr<void> install_windows_handler(ByteString const& directory, StringView process_name);
+// Makes helpers spawned after this inherit the directory to write their reports into.
+CORE_API ErrorOr<void> set_windows_crash_report_directory_for_children(ByteString const& directory);
+#else
+[[noreturn]] CORE_API void handle_fatal_signal(int signal, siginfo_t*, void* context);
+// For a SIGSYS from the sandbox: The report carries the sandbox's description of the refused call, as the reason.
+[[noreturn]] CORE_API void handle_sandbox_violation(siginfo_t*, void* context, char const* description);
+#endif
+
+}

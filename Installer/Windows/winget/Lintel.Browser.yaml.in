@@ -1,0 +1,36 @@
+# Singleton winget manifest template for the Inno Setup installer.
+# Generate a real manifest with:
+#   .\Installer\Windows\winget\New-WingetManifest.ps1 `
+#       -Version 0.1.0 `
+#       -InstallerPath Build\packages\Lintel-0.1.0-x64-setup.exe `
+#       -InstallerUrl https://downloads.example.org/win/Lintel-0.1.0-x64-setup.exe
+
+PackageIdentifier: Lintel.Browser
+PackageVersion: __VERSION__
+PackageLocale: en-US
+Publisher: Lintel
+PackageName: Lintel
+License: BSD-2-Clause
+ShortDescription: An independent web browser built on the Ladybird engine.
+Description: Lintel is a Windows-first browser built on Ladybird, with a built-in privacy dashboard, tracker blocking, cookie-banner hiding and a start page made from bookmarks.
+Moniker: lintel
+Tags:
+  - browser
+  - web-browser
+  - privacy
+Installers:
+  - Architecture: x64
+    InstallerUrl: __URL__
+    InstallerSha256: __SHA256__
+    InstallerType: inno
+    Scope: user
+    InstallModes:
+      - interactive
+      - silent
+      - silentWithProgress
+    InstallerSwitches:
+      Silent: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+      SilentWithProgress: /SILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+    UpgradeBehavior: install
+ManifestType: singleton
+ManifestVersion: 1.6.0
