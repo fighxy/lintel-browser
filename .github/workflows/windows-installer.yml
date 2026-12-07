@@ -26,6 +26,11 @@ jobs:
       - name: Check out Lintel
         uses: actions/checkout@v7.0.1
 
+      # The shared build action restores ccache on Windows too, but GitHub's hosted image does not ship it.
+      - name: Install ccache
+        shell: pwsh
+        run: choco install ccache --no-progress -y
+
       - name: Build the browser
         uses: ./.github/actions/build
         with:
