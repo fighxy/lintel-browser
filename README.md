@@ -1,59 +1,93 @@
-# Ladybird
+# Lintel
 
-[Ladybird](https://ladybird.org) is a truly independent web browser, using a novel engine based on web standards.
+**Lintel** is a Windows-first web browser built on the [Ladybird](https://ladybird.org) engine. It is an independent
+fork: not affiliated with, endorsed by, or supported by the Ladybird Browser Initiative.
 
 > [!IMPORTANT]
-> Ladybird is alpha software, so some websites won’t work, and it will crash sometimes.
-> When that happens, tell us! You can report a broken site from inside the browser.
-> After a crash, you can read the crash report and decide whether to send it.
-> Our [privacy policy](https://ladybird.org/privacy/) has the details.
+> Lintel is early alpha software. The native Windows build is still experimental, websites will break, and the
+> browser will crash sometimes. Do not use it as a daily driver yet.
 
-## Features
+[Русская версия](README.ru.md)
 
-We aim to build a complete, usable browser for the modern web.
+## What is being built
 
-Ladybird uses a [multi-process architecture](Documentation/ProcessArchitecture.md) with a main UI process,
-WebContent renderer processes, and helper processes for tasks such as networking, image decoding, compositing and media.
+Lintel keeps Ladybird's multi-process engine and Qt UI for v1, and adds the product work needed for a Windows-first
+browser:
 
-Documents from different sites run in separate renderer processes, each sandboxed from the rest of the system.
-Image decoding and network connections are done out of process, separately for each site, to be more robust against
-malicious content.
+- **Windows integration** — native Qt windowing, AppUserModelID, taskbar and tray notifications, default-browser
+  registration, crash reporting with local minidumps, and Windows file/protocol associations.
+- **Privacy** — a tracker catalog with companies and categories, per-site allowlist, enable/disable by category,
+  JSON catalog import/reset, cookie-banner hiding, tracking-parameter stripping, CNAME-cloaking detection through the
+  configured DNS resolver, and a privacy dashboard in `about:settings`.
+- **Start page** — optional `about:start` with tiles made from bookmarks, a search field, favicon fallbacks, and an
+  empty state. It can replace the blank new tab page.
+- **Windows packaging** — an Inno Setup per-user installer (`%LOCALAPPDATA%\Lintel`), Start Menu shortcut with
+  `Lintel.Browser` AUMID, per-user `http`/`https`/`.html`/`.htm` registration, and a singleton winget manifest
+  generator.
 
-At the moment, many core library support components are inherited from SerenityOS:
+The source tree also contains the long-term direction and design notes:
 
-- LibWeb: Web rendering engine
-- LibJS: JavaScript engine
-- LibWasm: WebAssembly implementation
-- LibCrypto/LibTLS: Cryptography primitives and Transport Layer Security
-- LibHTTP: HTTP/1.1 client
-- LibGfx: 2D Graphics Library, Image Decoding and Rendering
-- LibUnicode: Unicode and locale support
-- LibMedia: Audio and video playback
-- LibCore: Event loop, OS abstraction layer
-- LibIPC: Inter-process communication
+- [Windows direction](Documentation/WindowsBrowserDirection.ru.md)
+- [Privacy stack](Documentation/PrivacyStack.ru.md)
+- [Start page](Documentation/StartPage.ru.md)
+- [Branding](Documentation/Branding.ru.md)
+- [Windows installer](Installer/Windows/README.ru.md)
 
-## How do I run this?
+## Status
 
-Download the alpha release for Linux or macOS from [ladybird.org](https://ladybird.org/download/).
+| Area | State |
+| --- | --- |
+| Engine | Ladybird LibWeb/LibJS, tracked against upstream |
+| UI | Qt 6, v1 shell |
+| Native Windows build | Experimental, built in CI |
+| Windows installer | Inno Setup, per-user; signing and auto-update are not done yet |
+| winget | Manifest generator and validation; publication pending |
+| Privacy features | Implemented in source; end-to-end Windows verification in progress |
+| Start page | Implemented in source; enabled per user in Settings |
+| WebExtensions | Not supported yet |
+| Bitwarden / password manager | Not integrated yet |
 
-To build it yourself, see the [build instructions](Documentation/BuildInstructionsLadybird.md).
+## Build and run
 
-Ladybird runs on Linux, macOS, Windows (with WSL2), and many other \*Nixes.
+### Windows
 
-## How do I read the documentation?
+Install Visual Studio 2022 Build Tools with the C++ workload, CMake, Ninja, LLVM/clang-cl, pkg-config, zip and unzip.
+Then, from a normal PowerShell:
 
-Code-related documentation can be found in the [documentation](Documentation/) folder.
+```powershell
+.\Installer\Windows\build-source.ps1 -Version 0.1.0
+```
 
-## Get in touch and participate!
+The script imports the Visual Studio environment, builds Lintel, stages the runtime tree and produces the installer in
+`Build\packages`.
 
-Join [our Discord server](https://discord.gg/nvfjVJ4Svh) to participate in issue and development discussions.
+To build without the installer:
 
-Please read [Getting involved with Ladybird](Documentation/GettingStartedContributing.md) if you're new to Ladybird and want to help.
+```powershell
+py Meta\ladybird.py build --preset Release
+```
 
-Before opening an issue, please see the [issue policy](CONTRIBUTING.md#issue-policy) and the [detailed issue-reporting guidelines](ISSUES.md).
+See [the build instructions](Documentation/BuildInstructionsLadybird.md) for the engine prerequisites and the Linux
+and macOS build paths inherited from Ladybird. WSL2 remains the most reliable way to build the engine on Windows.
 
-The project participation guidelines can be found in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+### CI
 
-## License
+The `Windows Installer` workflow builds the browser from source, produces the Inno Setup installer and uploads it as a
+workflow artifact. Signed public releases are not available yet.
 
-Ladybird is licensed under a 2-clause BSD license.
+## Contributing
+
+Lintel is an independent fork and does not accept Ladybird Bugzilla/Discord reports as Lintel reports. Keep engine
+changes upstream-friendly where possible and put product work in `UI/`, `LibWebView/`, `Services/` and the Windows
+specific platform files.
+
+Before opening an issue, include the Lintel version, `about:version` output, reproduction steps and whether the issue
+also reproduces in upstream Ladybird.
+
+## License and attribution
+
+Lintel is distributed under the BSD-2-Clause license. It contains code from Ladybird and other third-party projects;
+their notices are collected in `LICENSES.txt` and the installed `licenses` directory.
+
+Ladybird is a trademark of its respective owners. Lintel is an independent fork and is not affiliated with or endorsed
+by the Ladybird project.
