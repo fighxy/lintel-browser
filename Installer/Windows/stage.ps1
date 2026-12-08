@@ -148,6 +148,27 @@ if (-not $SkipWindeployqt) {
         }
     }
     if (-not $Windeployqt) {
+        # Prefer the installed vcpkg tree. A build package tree contains a windeployqt that points at only one Qt
+        # module's package directory, so it cannot resolve sibling modules such as Qt6Positioning.
+        $triplet = $env:VCPKG_TARGET_TRIPLET
+        if (-not $triplet) {
+            $triplet = "x64-windows"
+        }
+        $installedCandidates = @(
+            (Join-Path $BuildDir "vcpkg_installed\$triplet\tools\Qt6\bin\windeployqt.exe"),
+            (Join-Path $BuildDir "vcpkg_installed\$triplet\bin\windeployqt.exe")
+        )
+        $Windeployqt = $installedCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+
+        if (-not $Windeployqt) {
+            $found = Get-ChildItem -Path (Join-Path $BuildDir "vcpkg_installed") -Filter "windeployqt.exe" -File -Recurse -ErrorAction SilentlyContinue |
+                Select-Object -First 1 -ExpandProperty FullName
+            if ($found) {
+                $Windeployqt = $found
+            }
+        }
+    }
+    if (-not $Windeployqt) {
         $found = Get-ChildItem -Path $BuildDir -Filter "windeployqt.exe" -File -Recurse -Depth 10 -ErrorAction SilentlyContinue |
             Select-Object -First 1 -ExpandProperty FullName
         if ($found) {
