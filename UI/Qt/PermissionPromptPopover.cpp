@@ -10,6 +10,7 @@
 #include <UI/Qt/StringUtils.h>
 #include <UI/Qt/Theme.h>
 
+#include <QAbstractItemView>
 #include <QComboBox>
 #include <QHBoxLayout>
 #include <QHideEvent>
