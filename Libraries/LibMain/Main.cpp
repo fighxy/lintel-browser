@@ -39,7 +39,7 @@ int main(int argc, char** argv)
     // Helpers inherit this from the browser. The browser itself installs its handler once its profile is known.
     if (auto directory = Core::Environment::get("LADYBIRD_CRASH_REPORT_DIRECTORY"sv); directory.has_value()) {
         // The executable name is the process name in the report, and Windows paths may use either separator.
-        auto executable_path = StringView { argv[0] };
+        auto executable_path = StringView { argv[0], strlen(argv[0]) };
         auto last_separator = executable_path.find_any_of("/\\"sv, StringView::SearchDirection::Backward);
         auto process_name = last_separator.has_value() ? executable_path.substring_view(*last_separator + 1) : executable_path;
         if (process_name.ends_with(".exe"sv, CaseSensitivity::CaseInsensitive))
