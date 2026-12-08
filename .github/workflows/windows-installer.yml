@@ -31,6 +31,18 @@ jobs:
         shell: pwsh
         run: choco install ccache --no-progress -y
 
+      # Keep the expensive vcpkg and ccache state across failed build attempts. The shared action only saves caches
+      # after a fully successful build, which makes a compile error near the end very expensive to iterate on.
+      - name: Restore Windows build cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            .ccache
+            Build/caches/vcpkg-binary-cache
+          key: windows-installer-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'CMakePresets.json') }}
+          restore-keys: |
+            windows-installer-
+
       - name: Build the browser
         uses: ./.github/actions/build
         with:
@@ -39,7 +51,16 @@ jobs:
           toolchain: ClangCL
           build_preset: Release
           version: ${{ inputs.version }}
-          use_caches: true
+          use_caches: false
+
+      - name: Save Windows build cache
+        if: ${{ always() }}
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            .ccache
+            Build/caches/vcpkg-binary-cache
+          key: windows-installer-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'CMakePresets.json') }}-${{ github.run_id }}
 
       - name: Stage the runtime tree
         shell: pwsh
