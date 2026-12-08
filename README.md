@@ -9,6 +9,9 @@ fork: not affiliated with, endorsed by, or supported by the Ladybird Browser Ini
 
 [Русская версия](README.ru.md)
 
+**Download:** [Lintel 0.1.0 alpha for Windows x64](https://github.com/fighxy/lintel-browser/releases/tag/v0.1.0)
+— unsigned pre-release.
+
 ## What is being built
 
 Lintel keeps Ladybird's multi-process engine and Qt UI for v1, and adds the product work needed for a Windows-first
@@ -40,7 +43,7 @@ The source tree also contains the long-term direction and design notes:
 | Engine | Ladybird LibWeb/LibJS, tracked against upstream |
 | UI | Qt 6, v1 shell |
 | Native Windows build | Experimental, built in CI |
-| Windows installer | Inno Setup, per-user; signing and auto-update are not done yet |
+| Windows installer | Inno Setup, per-user; 0.1.0 alpha pre-release, unsigned; auto-update is not done yet |
 | winget | Manifest generator and validation; publication pending |
 | Privacy features | Implemented in source; end-to-end Windows verification in progress |
 | Start page | Implemented in source; enabled per user in Settings |
@@ -73,7 +76,8 @@ and macOS build paths inherited from Ladybird. WSL2 remains the most reliable wa
 ### CI
 
 The `Windows Installer` workflow builds the browser from source, produces the Inno Setup installer and uploads it as a
-workflow artifact. Signed public releases are not available yet.
+workflow artifact. The first public build, [Lintel 0.1.0 alpha](https://github.com/fighxy/lintel-browser/releases/tag/v0.1.0),
+is available as an unsigned pre-release. Signed releases are not available yet.
 
 ## Contributing
 

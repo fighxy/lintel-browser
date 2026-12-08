@@ -9,6 +9,9 @@
 
 [English version](README.md)
 
+**Скачать:** [Lintel 0.1.0 alpha для Windows x64](https://github.com/fighxy/lintel-browser/releases/tag/v0.1.0)
+— неподписанный pre-release.
+
 ## Что уже делается
 
 Lintel сохраняет многопроцессный движок Ladybird и Qt-интерфейс для v1, а сверху добавляет продуктовую работу,
@@ -39,7 +42,7 @@ Lintel сохраняет многопроцессный движок Ladybird �
 | Движок | LibWeb/LibJS из Ladybird, синхронизация с upstream |
 | UI | Qt 6, оболочка v1 |
 | Нативная сборка Windows | Экспериментальная, собирается в CI |
-| Установщик Windows | Inno Setup, per-user; подписи и автообновления пока нет |
+| Установщик Windows | Inno Setup, per-user; 0.1.0 alpha pre-release, без подписи; автообновления пока нет |
 | winget | Генератор и валидация манифеста; публикация ещё не сделана |
 | Приватность | Реализовано в исходниках; end-to-end проверка на Windows в процессе |
 | Стартовая страница | Реализована; включается в настройках |
@@ -73,7 +76,8 @@ py Meta\ladybird.py build --preset Release
 ### CI
 
 Workflow `Windows Installer` собирает браузер из исходников, делает Inno Setup установщик и выкладывает его
-артефактом. Подписанных публичных релизов пока нет.
+артефактом. Первая публичная сборка — [Lintel 0.1.0 alpha](https://github.com/fighxy/lintel-browser/releases/tag/v0.1.0)
+— доступна как неподписанный pre-release. Подписанных релизов пока нет.
 
 ## Участие
 
