@@ -305,7 +305,7 @@ ErrorOr<void> load_tracker_catalog_from_json(JsonValue const& json)
 
     new_state.version = MUST(String::from_utf8("custom"sv));
     if (auto version_string = object.get_string("version"sv); version_string.has_value()) {
-        if (version_string->length() > 128)
+        if (version_string->byte_count() > 128)
             return Error::from_string_literal("Tracker catalog version is too long");
         new_state.version = *version_string;
     }
