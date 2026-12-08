@@ -20,6 +20,13 @@
 #if defined(AK_OS_WINDOWS)
 #    include <AK/Windows.h>
 #    include <windows.h>
+// AK/Windows.h undefines the IN/OUT annotations after including winsock2.h, but dbghelp.h still uses them.
+#    ifndef IN
+#        define IN
+#    endif
+#    ifndef OUT
+#        define OUT
+#    endif
 #    include <dbghelp.h>
 #    include <csignal>
 #    include <exception>
