@@ -50,6 +50,8 @@ static void copy_utf16_to_wide(Utf16String const& text, WCHAR* destination, size
 }
 
 struct NotificationBackendWindows::Impl {
+    AK_ALLOC_WITH_KMALLOC;
+
     explicit Impl(NotificationBackendWindows& owner)
         : m_owner(owner)
     {
@@ -308,7 +310,7 @@ private:
         data.uID = TRAY_ICON_ID;
         data.uCallbackMessage = NOTIFICATION_MESSAGE;
         data.hIcon = m_icon;
-        copy_utf8_to_wide(StringView { "Lintel" }, data.szTip, TIP_CAPACITY);
+        copy_utf8_to_wide("Lintel"sv, data.szTip, TIP_CAPACITY);
         return data;
     }
 
